@@ -1,6 +1,6 @@
 ---
 strategy: polling
-no_screen_padding: 'yes'
+no_screen_padding: 'no'
 dark_mode: 'no'
 static_data: ''
 polling_verb: get
@@ -14,15 +14,15 @@ id: 570826
 oauth_enabled: 'false'
 oauth_pkce_enabled: 'no'
 name: Detailed Portfolio
-description: Up to 6 holdings from a Google Sheet, with cost, gain/loss and the 52-week range
+description: Holdings from a Google Sheet
 refresh_interval: 60
 custom_fields:
 - keyname: about
   field_type: author_bio
   name: About
   category: finance
-  description: Shows up to 6 holdings from your own Google Sheet (quotes via GOOGLEFINANCE), with today's change, your cost, total gain/loss and the 52-week range. Setup guide on GitHub.
-  github_url: TODO
+  description: Detailed Portfolio shows up to six of your holdings from a Google Sheet that you own. For each one you see the current price, today's change, the price you paid per share, your total gain or loss, and a 52-week range bar that marks both today's price and your cost, so you can see at a glance where each holding sits within its year. Quotes come from Google Finance through the GOOGLEFINANCE function and can be delayed by up to twenty minutes. There is no account to create, no API key and no server. You type tickers and costs into the sheet, share it as view-only by link, and paste its ID here. The setup guide, with formulas to copy, is on GitHub.
+  github_url: https://github.com/gnitsua/trmnl-detailed-portfolio
 - keyname: sheet_id
   field_type: string
   name: Sheet ID

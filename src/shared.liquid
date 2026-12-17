@@ -1,23 +1,120 @@
-{% comment %} Compact list for mashup layouts: one line per holding (columns as in full.liquid). {% endcomment %}
-{% template holdings_list %}
+{% comment %}
+  Portfolio boxes, shared by every layout. render "portfolio" with:
+    data     the Portfolio tab as CSV rows (row 0 = headers), all values text:
+             0 ticker · 1 cost per share · 2 name · 3 price · 4 change % today · 5 52-week low · 6 52-week high
+    trmnl    for the time zone
+    boxes    how many holdings to show
+    cols     grid columns
+    pcols    grid columns on portrait screens
+    compact  tighter spacing and a smaller price (every layout but full)
+    stacked  also hide the company name and range title, to fit 3 stacked boxes (half_vertical)
+  Everything is framework classes except the 52-week markers, which the framework has no component for.
+{% endcomment %}
+{% template portfolio %}
+<style>
+  .pf-track { position: relative; height: 8px; border: 1px solid currentColor; }
+  .pf-marks { position: relative; height: 1.25em; } /* a row of its own, so the markers never cover text */
+  /* ↓ marks the price, v your cost */
+  .pf-marks > span { position: absolute; bottom: 0; transform: translateX(-50%); }
+  .pf-ends { position: relative; height: 1.2em; }
+  .pf-ends > span { position: absolute; white-space: nowrap; }
+</style>
+<script>
+  // The low/high labels start at the range's ends; where they would collide, push them apart evenly,
+  // keeping both inside the box.
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".pf-ends").forEach((box) => {
+      const [low, high] = box.children;
+      const width = box.clientWidth, gap = 6;
+      let l = low.offsetLeft, r = high.offsetLeft;
+      const over = l + low.offsetWidth + gap - r;
+      if (over <= 0) return;
+      l -= over / 2;
+      r += over / 2;
+      if (l < 0) { r -= l; l = 0; }
+      if (r + high.offsetWidth > width) { l = Math.max(0, l - (r + high.offsetWidth - width)); r = width - high.offsetWidth; }
+      low.style.left = `${l}px`;
+      high.style.right = `${width - r - high.offsetWidth}px`;
+    });
+  });
+</script>
 {% assign n = data.size | minus: 1 %}
 {% assign rows = data | slice: 1, n %}
-<div class="layout layout--col">
-  <table class="table table--condensed">
-    <tbody>
-      {% for row in rows limit: 6 %}{% unless row[0] == blank %}
-      <tr>
-        <td><span class="label"><b>{{ row[0] }}</b></span></td>
-        {% if row[3] == blank %}<td colspan="3"><span class="label">No data</span></td>
+{% assign first = rows | first %}
+{% assign now = "now" | date: "%s" | plus: trmnl.user.utc_offset %}
+
+<div class="layout layout--col layout--stretch">
+  {% if first[0] == blank %}
+    <div class="flex flex--center h--full"><span class="description text--center">Add holdings to the Portfolio tab of your Google Sheet.</span></div>
+  {% else %}
+  <div class="grid grid--cols-{{ cols }} portrait:grid--cols-{{ pcols }} gap--small h--full">
+    {% for row in rows limit: boxes %}{% unless row[0] == blank %}
+    {% assign cost = row[1] | plus: 0.0 %}
+    {% assign price = row[3] | plus: 0.0 %}
+    {% assign chg = row[4] | plus: 0.0 %}
+    {% assign low = row[5] | plus: 0.0 %}
+    {% assign high = row[6] | plus: 0.0 %}
+    <div class="outline flex flex--col flex--stretch-x gap--none">
+      <div class="bg--black p--1 px--2"><span class="title title--small text--white">{{ row[0] }}</span></div>
+      <div class="flex flex--col flex--stretch-x grow {% if compact %}px--2 py--1 gap--none{% else %}p--2 gap--xsmall{% endif %}">
+        {% if row[3] == blank %}
+          <div class="flex flex--center grow"><span class="label">No data for this ticker</span></div>
+        {% elsif cost <= 0 %}
+          <div class="flex flex--center grow"><span class="label">Cost per share must be above 0</span></div>
         {% else %}
-        {% assign cost = row[1] | plus: 0.0 %}{% assign price = row[3] | plus: 0.0 %}{% assign chg = row[4] | plus: 0.0 %}
-        <td><span class="label">{{ price | number_to_currency }}</span></td>
-        <td><span class="label">{% if chg >= 0 %}+{% endif %}{{ chg | number_to_currency: "", ",", ".", 2 }}%</span></td>
-        <td><span class="label">{% if cost > 0 %}{% assign total = price | divided_by: cost | times: 100 | minus: 100 %}{% if total >= 0 %}+{% endif %}{{ total | number_to_currency: "", ",", ".", 1 }}% total{% endif %}</span></td>
+          {% assign total = price | divided_by: cost | times: 100 | minus: 100 %}
+          {% unless stacked %}<span class="label" data-clamp="1">{{ row[2] }}</span>{% endunless %}
+          <div class="flex flex--row flex--between shrink-0">
+            <span class="value {% if compact %}value--xsmall{% else %}value--small{% endif %} lg:value--base value--tnums">{{ price | number_to_currency }}</span>
+            <span class="value {% if compact %}value--xsmall{% else %}value--small{% endif %} lg:value--base value--tnums">{% if row[4] == blank %}–{% else %}{% if chg >= 0 %}+{% endif %}{{ chg | number_to_currency: "", ",", ".", 2 }}%{% endif %}</span>
+          </div>
+          <div class="flex flex--row flex--between shrink-0">
+            <span class="label">{{ cost | number_to_currency }}</span>
+            <span class="label text--bold">{% if total >= 0 %}+{% endif %}{{ total | number_to_currency: "", ",", ".", 1 }}% total</span>
+          </div>
+          {% if row[5] != blank and row[6] != blank %}
+          {% comment %}
+            52-week bar, to scale, in % of its width: the solid fill is the 52-week range; if your cost is
+            outside it, the scale stretches to include it and the gap is left blank. The low/high labels sit under the range's ends
+            (the script above moves them apart if they collide).
+          {% endcomment %}
+          {% assign lo = low | at_most: cost %}
+          {% assign hi = high | at_least: cost %}
+          {% assign span = hi | minus: lo | at_least: 0.01 %}
+          {% assign a = low | minus: lo | times: 100 | divided_by: span | round: 1 %}
+          {% assign b = high | minus: lo | times: 100 | divided_by: span | round: 1 %}
+          {% assign pp = price | at_least: lo | at_most: hi | minus: lo | times: 100 | divided_by: span | round: 1 %}
+          {% assign cp = cost | minus: lo | times: 100 | divided_by: span | round: 1 %}
+          {% assign w = b | minus: a %}
+          {% assign rb = 100 | minus: b %}
+          <div class="grow"></div>
+          <div class="flex flex--col flex--stretch-x shrink-0 px--3 {% if compact %}gap--none{% else %}gap--small{% endif %}">
+            {% unless stacked %}<div class="text--center"><span class="label label--small">52-week range</span></div>{% endunless %}
+            <div>
+              <div class="pf-marks">
+                <span class="label" style="left: {{ cp }}%">v</span>
+                <span class="title" style="left: {{ pp }}%">↓</span>
+              </div>
+              <div class="progress-bar progress-bar--xsmall">
+                <div class="pf-track"><div class="fill bg--black" style="left: {{ a }}%; width: {{ w }}%"></div></div>
+              </div>
+            </div>
+            <div class="pf-ends">
+              <span class="label label--small" style="left: {{ a }}%">{{ low | number_to_currency }}</span>
+              <span class="label label--small" style="right: {{ rb }}%">{{ high | number_to_currency }}</span>
+            </div>
+          </div>
+          {% endif %}
         {% endif %}
-      </tr>
-      {% endunless %}{% endfor %}
-    </tbody>
-  </table>
+      </div>
+    </div>
+    {% endunless %}{% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="title_bar">
+  <span class="title">Portfolio</span>
+  <span class="instance">{{ now | date: "%a %b %-d, %-I:%M %p" }}</span>
 </div>
 {% endtemplate %}

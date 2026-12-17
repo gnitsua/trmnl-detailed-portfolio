@@ -8,5 +8,3 @@ variables: {"data": [["Ticker", "Cost per share", "Name", "Price", "Change %", "
 custom_fields:
   sheet_id: "{{ env.SHEET_ID }}"
   tab_id: "0"
-ignored_lint_rules:
-  - limited_inline_styles   # the 52-week bar positions markers with inline left/width percentages
