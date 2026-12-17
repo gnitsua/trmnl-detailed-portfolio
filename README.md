@@ -11,16 +11,17 @@ Your Google Sheet "Portfolio" tab ──CSV export──▶ TRMNL plugin (src/*.
 
 ## 1. The sheet
 
-1. Create a Google Sheet with a tab named **Portfolio**.
-2. Paste `sheet/header.tsv` into **A1** (it fills A1:G1).
-3. Paste `sheet/row2.tsv` into **C2** (it fills C2:G2 with formulas). Then select C2:G2, copy, and
-   paste into C3:G7 so rows 2–7 all have formulas.
-4. Type a ticker in column A and your cost per share in column B for each holding (rows 2–7). Order =
+1. Download [`sheet/portfolio.csv`](sheet/portfolio.csv). In a new Google Sheet, **File → Import →
+   Upload** it and choose **Replace current sheet**. You get the
+   headers, the formulas and six example holdings.
+   (Or build it by hand: paste `sheet/header.tsv` into **A1** and `sheet/row2.tsv` into **C2**, then
+   copy C2:G2 down to row 7.)
+2. Replace the examples: type a ticker in column A and your cost per share in column B for each holding (rows 2–7). Order =
    panel position: rows 2–4 are the top row, 5–7 the bottom. Leave the other columns alone. A ticker
    Google doesn't know leaves its row blank and shows "No data for this ticker".
-5. **File → Settings → Calculation → Recalculation: "On change and every hour"**, so quotes refresh
+3. **File → Settings → Calculation → Recalculation: "On change and every hour"**, so quotes refresh
    while nobody has the sheet open.
-6. **Share → General access → Anyone with the link → Viewer.** TRMNL can't log in, so the sheet must
+4. **Share → General access → Anyone with the link → Viewer.** TRMNL can't log in, so the sheet must
    be readable by link. Anyone who has the link can see your holdings; it's long and unguessable,
    but don't post it.
 
