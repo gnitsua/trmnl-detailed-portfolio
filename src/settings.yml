@@ -1,0 +1,36 @@
+---
+strategy: polling
+no_screen_padding: 'yes'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: latest
+serverless_language:
+refresh_interval_floor:
+polling_url: https://docs.google.com/spreadsheets/d/{{ sheet_id }}/export?format=csv&gid={{ tab_id }}
+polling_headers:
+polling_body:
+id: 570826
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+name: Detailed Portfolio
+description: Up to 6 holdings from a Google Sheet, with cost, gain/loss and the 52-week range
+refresh_interval: 60
+custom_fields:
+- keyname: about
+  field_type: author_bio
+  name: About
+  category: finance
+  description: Shows up to 6 holdings from your own Google Sheet (quotes via GOOGLEFINANCE), with today's change, your cost, total gain/loss and the 52-week range. Setup guide on GitHub.
+  github_url: TODO
+- keyname: sheet_id
+  field_type: string
+  name: Sheet ID
+  description: The long ID in your sheet's URL, between /d/ and /edit. The sheet must be shared as "Anyone with the link can view".
+  placeholder: 1AbC...xyz
+- keyname: tab_id
+  field_type: string
+  name: Tab ID
+  description: The number after gid= in the URL when the Portfolio tab is open.
+  default: "0"
+  placeholder: "0"

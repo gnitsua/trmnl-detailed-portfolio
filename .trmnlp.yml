@@ -1,0 +1,12 @@
+# Local preview config for trmnlp (not uploaded). Sample rows (as TRMNL parses the sheet's CSV) stand in for the live sheet.
+---
+watch:
+  - .trmnlp.yml
+  - src
+time_zone: America/New_York
+variables: {"data": [["Ticker", "Cost per share", "Name", "Price", "Change %", "52w low", "52w high"], ["COST", "100", "Costco Wholesale Corp", "1032.26", "-0.41", "844.06", "1123.67"], ["AAPL", "150.25", "Apple Inc", "332.56", "-0.03", "243.42", "360.83"], ["VOO", "600", "Vanguard S&P 500 ETF", "643.36", "0.37", "578.46", "718.47"], ["NVDA", "0.5", "NVIDIA Corp", "122.31", "-1.06", "122.02", "243.37"], ["KO", "400", "Coca-Cola Co", "93.42", "-0.01", "67.27", "100.56"], ["XYZQ", "10", "", "", "", "", ""]]}
+custom_fields:
+  sheet_id: "{{ env.SHEET_ID }}"
+  tab_id: "0"
+ignored_lint_rules:
+  - limited_inline_styles   # the 52-week bar positions markers with inline left/width percentages

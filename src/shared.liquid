@@ -1,0 +1,23 @@
+{% comment %} Compact list for mashup layouts: one line per holding (columns as in full.liquid). {% endcomment %}
+{% template holdings_list %}
+{% assign n = data.size | minus: 1 %}
+{% assign rows = data | slice: 1, n %}
+<div class="layout layout--col">
+  <table class="table table--condensed">
+    <tbody>
+      {% for row in rows limit: 6 %}{% unless row[0] == blank %}
+      <tr>
+        <td><span class="label"><b>{{ row[0] }}</b></span></td>
+        {% if row[3] == blank %}<td colspan="3"><span class="label">No data</span></td>
+        {% else %}
+        {% assign cost = row[1] | plus: 0.0 %}{% assign price = row[3] | plus: 0.0 %}{% assign chg = row[4] | plus: 0.0 %}
+        <td><span class="label">{{ price | number_to_currency }}</span></td>
+        <td><span class="label">{% if chg >= 0 %}+{% endif %}{{ chg | number_to_currency: "", ",", ".", 2 }}%</span></td>
+        <td><span class="label">{% if cost > 0 %}{% assign total = price | divided_by: cost | times: 100 | minus: 100 %}{% if total >= 0 %}+{% endif %}{{ total | number_to_currency: "", ",", ".", 1 }}% total{% endif %}</span></td>
+        {% endif %}
+      </tr>
+      {% endunless %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endtemplate %}

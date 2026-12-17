@@ -1,0 +1,1 @@
+=IF($A2="","",IFERROR(GOOGLEFINANCE($A2,"name"),""))	=IF($A2="","",IFERROR(GOOGLEFINANCE($A2,"price"),""))	=IF($A2="","",IFERROR(GOOGLEFINANCE($A2,"changepct"),""))	=IF($A2="","",IFERROR(GOOGLEFINANCE($A2,"low52"),""))	=IF($A2="","",IFERROR(GOOGLEFINANCE($A2,"high52"),""))
